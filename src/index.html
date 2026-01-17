@@ -77,14 +77,312 @@
                 background-color: #ccc;
                 cursor: not-allowed;
             }
+
+            #colorPalette {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                margin-top: 8px;
+            }
+
+            .color-item {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 12px;
+                background: #f9f9f9;
+                border-radius: 6px;
+                border: 1px solid #e0e0e0;
+            }
+
+            .color-swatch {
+                width: 48px;
+                height: 48px;
+                border-radius: 4px;
+                border: 2px solid #ddd;
+                flex-shrink: 0;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+
+            .color-info {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .color-hex {
+                font-family: 'Courier New', monospace;
+                font-size: 14px;
+                font-weight: 600;
+                color: #333;
+            }
+
+            .color-percentage {
+                font-size: 13px;
+                color: #666;
+            }
+
+            .copy-button {
+                padding: 6px 12px;
+                background-color: #f0f0f0;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                font-size: 12px;
+                cursor: pointer;
+                transition: all 0.2s;
+            }
+
+            .copy-button:hover {
+                background-color: #e0e0e0;
+            }
+
+            .copy-button:active {
+                background-color: #d0d0d0;
+            }
+
+            .copy-button.copied {
+                background-color: #4caf50;
+                color: white;
+                border-color: #4caf50;
+            }
+
+            .mood-button.active {
+                background: #1473e6 !important;
+                color: white !important;
+                border-color: #1473e6 !important;
+                transform: scale(1.05);
+            }
+
+            .mood-button:hover {
+                transform: scale(1.02);
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+
+            .color-slider-container {
+                margin-bottom: 12px;
+                padding: 10px;
+                background: white;
+                border-radius: 6px;
+                border: 1px solid #e0e0e0;
+            }
+
+            .color-slider-label {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 8px;
+                font-size: 12px;
+                font-weight: 500;
+            }
+
+            .color-slider-preview {
+                width: 24px;
+                height: 24px;
+                border-radius: 4px;
+                border: 1px solid #ddd;
+            }
+
+            .suggestion-palette {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+                margin-top: 8px;
+            }
+
+            .suggestion-color {
+                width: 40px;
+                height: 40px;
+                border-radius: 4px;
+                border: 2px solid #ddd;
+                cursor: pointer;
+                transition: transform 0.2s;
+            }
+
+            .suggestion-color:hover {
+                transform: scale(1.1);
+                box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            }
         </style>
     </head>
     <body>
         <sp-theme system="express" color="light" scale="medium">
             <div class="container">
-                <sp-field-label for="imageUpload">Upload Image</sp-field-label>
+                <div style="margin-bottom: 12px;">
+                    <label for="workMode" style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: #333;">Work Mode:</label>
+                    <select id="workMode" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; background: white;">
+                        <option value="image">🖼️ Image</option>
+                        <option value="text">📝 Text</option>
+                    </select>
+                </div>
+                
+                <!-- Image Mode Section -->
+                <div id="imageModeSection">
+                    <sp-field-label for="imageUpload">Analyze Image</sp-field-label>
                 <input type="file" id="imageUpload" accept="image/*" />
-                <button id="importButton" type="button">Import img to page</button>
+                    <button id="importButton" type="button">Add Image to Canvas</button>
+                </div>
+                
+                <!-- Text Mode Section -->
+                <div id="textModeSection" style="display: none;">
+                    <sp-field-label for="textInput">Enter Text</sp-field-label>
+                    <textarea id="textInput" placeholder="Type your text here..." style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; min-height: 80px; resize: vertical; font-family: inherit;"></textarea>
+                    
+                    <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px;">
+                        <div>
+                            <label for="textFont" style="display: block; font-size: 12px; font-weight: 500; margin-bottom: 4px; color: #555;">Font Style:</label>
+                            <select id="textFont" style="width: 100%; padding: 6px; border: 1px solid #ccc; border-radius: 4px; font-size: 12px;">
+                                <option value="Arial">Arial</option>
+                                <option value="Times New Roman">Times New Roman</option>
+                                <option value="Courier New">Courier New</option>
+                                <option value="Georgia">Georgia</option>
+                                <option value="Verdana">Verdana</option>
+                                <option value="Brush Script MT">Brush Script MT (Handwriting)</option>
+                                <option value="Comic Sans MS">Comic Sans MS (Handwriting)</option>
+                                <option value="Lucida Handwriting">Lucida Handwriting</option>
+                                <option value="Bradley Hand">Bradley Hand (Handwriting)</option>
+                                <option value="Kalam">Kalam (Handwriting)</option>
+                                <option value="Caveat">Caveat (Handwriting)</option>
+                                <option value="Dancing Script">Dancing Script (Handwriting)</option>
+                                <option value="Pacifico">Pacifico (Handwriting)</option>
+                                <option value="Satisfy">Satisfy (Handwriting)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="textSize" style="display: block; font-size: 12px; font-weight: 500; margin-bottom: 4px; color: #555;">Font Size:</label>
+                            <input type="range" id="textSize" min="12" max="120" value="48" style="width: 100%;">
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-top: 4px;">
+                                <span>12px</span>
+                                <span id="textSizeValue">48px</span>
+                                <span>120px</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 12px; font-weight: 500; margin-bottom: 4px; color: #555;">Text Style:</label>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <label style="display: flex; align-items: center; gap: 4px; font-size: 12px; cursor: pointer;">
+                                    <input type="checkbox" id="textBold" style="cursor: pointer;">
+                                    <span>Bold</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 4px; font-size: 12px; cursor: pointer;">
+                                    <input type="checkbox" id="textItalic" style="cursor: pointer;">
+                                    <span>Italic</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 4px; font-size: 12px; cursor: pointer;">
+                                    <input type="checkbox" id="textUnderline" style="cursor: pointer;">
+                                    <span>Underline</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 4px; font-size: 12px; cursor: pointer;">
+                                    <input type="checkbox" id="textShadow" style="cursor: pointer;">
+                                    <span>Shadow</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="addTextButton" type="button" style="width: 100%; margin-top: 12px; padding: 10px 16px; background-color: #1473e6; color: white; border: none; border-radius: 4px; font-size: 14px; font-weight: 500; cursor: pointer;">Add Text to Canvas</button>
+                    
+                    <!-- Text Preview Section -->
+                    <div id="textPreviewSection" style="display: block; margin-top: 16px; padding: 16px; background: #f8f9fa; border-radius: 8px; border: 1px solid #e0e0e0;">
+                        <h4 style="margin: 0 0 12px 0; font-size: 15px; font-weight: 600; color: #333;">📝 Text Preview</h4>
+                        <div id="textPreview" style="padding: 20px; background: white; border-radius: 6px; border: 1px solid #ddd; min-height: 80px; text-align: center; display: flex; align-items: center; justify-content: center;">
+                            <span style="color: #999; font-style: italic;">Preview will appear here</span>
+                        </div>
+                    </div>
+                </div>
+                <div id="loadingState" style="display: none; padding: 16px; text-align: center; color: #666;">
+                    Analyzing image…
+                </div>
+                
+                <!-- Image Preview Section -->
+                <div id="previewSection" style="display: none; margin-top: 16px; padding: 16px; background: #f8f9fa; border-radius: 8px; border: 1px solid #e0e0e0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <h4 style="margin: 0; font-size: 15px; font-weight: 600; color: #333;">🖼️ Image Preview</h4>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px;">
+                            <input type="checkbox" id="grayscaleToggle" style="cursor: pointer;">
+                            <span>Grayscale</span>
+                        </label>
+                    </div>
+                    <div id="imagePreviewContainer" style="position: relative; width: 100%; max-height: 300px; overflow: hidden; border-radius: 6px; border: 1px solid #ddd; background: white;">
+                        <canvas id="imagePreview" style="width: 100%; height: auto; display: block;"></canvas>
+                    </div>
+                    <div style="margin-top: 12px; font-size: 12px; color: #666;">
+                        <div style="margin-bottom: 8px;">
+                            <strong>Apply Mode:</strong>
+                            <select id="applyMode" style="margin-left: 8px; padding: 4px 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 12px;">
+                                <option value="background">Background Only</option>
+                                <option value="image">Apply to Image</option>
+                                <option value="duotone">Duo-Tone/Multi-Tone</option>
+                            </select>
+                        </div>
+                        <div id="colorReplacementSection" style="display: none; margin-top: 8px; padding: 10px; background: white; border-radius: 4px; border: 1px solid #e0e0e0;">
+                            <div style="font-size: 11px; color: #666; margin-bottom: 6px;">Select colors to replace and choose mood:</div>
+                            <div id="colorReplacementControls"></div>
+                        </div>
+                        <div id="duotoneSection" style="display: none; margin-top: 8px; padding: 10px; background: white; border-radius: 4px; border: 1px solid #e0e0e0;">
+                            <div style="font-size: 11px; color: #666; margin-bottom: 6px;">Select colors for duo-tone effect (2-5 colors):</div>
+                            <div id="duotoneControls"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="paletteSection" style="display: none;">
+                    <h3 style="margin: 16px 0 12px 0; font-size: 16px; font-weight: 600;" title="Colors extracted from image pixels">🎨 Extracted Color Palette</h3>
+                    <div id="colorPalette"></div>
+                    
+                    <!-- Palette Styles -->
+                    <div id="moodSection" style="margin-top: 20px; padding: 16px; background: #f8f9fa; border-radius: 8px; border: 1px solid #e0e0e0;">
+                        <h4 style="margin: 0 0 12px 0; font-size: 15px; font-weight: 600; color: #333;">🎨 Palette Styles</h4>
+                        <div style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
+                            <button class="mood-button" data-mood="calm" style="flex: 1; min-width: 100px; padding: 10px; background: #e8f5e9; border: 2px solid #c8e6c9; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s;">
+                                😌 Calm
+                            </button>
+                            <button class="mood-button" data-mood="energetic" style="flex: 1; min-width: 100px; padding: 10px; background: #fff3e0; border: 2px solid #ffe0b2; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s;">
+                                ⚡ Dark
+                            </button>
+                            <button class="mood-button" data-mood="professional" style="flex: 1; min-width: 100px; padding: 10px; background: #e3f2fd; border: 2px solid #bbdefb; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s;">
+                                💼 Aesthetic
+                            </button>
+                        </div>
+                        
+                        <!-- Calm Mode Controls -->
+                        <div id="calmControls" style="display: none;">
+                            <div style="font-size: 13px; color: #666; margin-bottom: 12px;">Adjust lightness for each color:</div>
+                            <div id="calmSliders"></div>
+                        </div>
+                        
+                        <!-- Energetic Mode Controls -->
+                        <div id="energeticControls" style="display: none;">
+                            <div style="font-size: 13px; color: #666; margin-bottom: 12px;">Intensity & Deep Color Suggestions:</div>
+                            <div style="margin-bottom: 12px;">
+                                <label style="display: block; font-size: 12px; margin-bottom: 6px; color: #555;">Intensity Level:</label>
+                                <input type="range" id="intensitySlider" min="0" max="100" value="50" style="width: 100%;">
+                                <div style="display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-top: 4px;">
+                                    <span>Subtle</span>
+                                    <span>Intense</span>
+                                </div>
+                            </div>
+                            <div id="energeticSuggestions" style="margin-top: 12px;"></div>
+                        </div>
+                        
+                        <!-- Professional Mode Controls -->
+                        <div id="professionalControls" style="display: none;">
+                            <div style="font-size: 13px; color: #666; margin-bottom: 12px;">Professional Color Palette Suggestions:</div>
+                            <div id="professionalSuggestions"></div>
+                        </div>
+                    </div>
+                    
+                    <div id="applyPaletteSection" style="display: none; margin-top: 16px;">
+                        <div style="margin-bottom: 12px;">
+                            <label for="backgroundColorSelect" style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: #333;">Select Background Color:</label>
+                            <select id="backgroundColorSelect" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; background: white;">
+                                <!-- Options will be populated dynamically -->
+                            </select>
+                        </div>
+                        <button id="applyPaletteButton" type="button" style="width: 100%; padding: 10px 16px; background-color: #1473e6; color: white; border: none; border-radius: 4px; font-size: 14px; font-weight: 500; cursor: pointer;">
+                            Apply Palette to Page
+                        </button>
+                    </div>
+                </div>
                 <div id="colorBar"></div>
             </div>
         </sp-theme>
